@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Duorama - PMUD Pablo Martín</title>
+	<script>
+		try {
+			if (localStorage.getItem('tema-videotrucada') === 'dia') {
+				document.documentElement.dataset.tema = 'dia';
+			}
+		} catch {
+			// Si no hi ha accés a l'emmagatzematge, comencem en mode nit.
+		}
+	</script>
+	<link rel="stylesheet" href="estils.css?v=12">
+</head>
+<body>
+
+	<header class="capcalera">
+		<div class="marca">
+			<div class="icona-marca">D</div>
+			<span>Duorama - PMUD Pablo Martín</span>
+		</div>
+		<div id="selectorTema" class="selector-tema" role="group" aria-label="Tema de color">
+			<label class="opcio-tema">
+				<input type="radio" name="tema" value="dia">
+				<span class="segment-tema">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+						<circle cx="12" cy="12" r="4"/>
+						<path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42m0-14.14-1.42 1.42M6.35 17.65l-1.42 1.42"/>
+					</svg>
+					<span>Dia</span>
+				</span>
+			</label>
+			<label class="opcio-tema">
+				<input type="radio" name="tema" value="nit" checked>
+				<span class="segment-tema">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+						<path d="M20.9 14.1A9 9 0 0 1 9.9 3.1a9 9 0 1 0 11 11Z"/>
+					</svg>
+					<span>Nit</span>
+				</span>
+			</label>
+		</div>
+	</header>
+
+	<main class="contenidor-principal">
+
+		<!-- PANTALLA 1: ENTRADA (LOBBY) -->
+		<section id="pantallaEntrada" class="seccio-vista">
+			<div class="seccio-benvinguda">
+				<h1>Connecta amb qui vulguis.</h1>
+				<p class="subtitol">Crea una reunió o uneix-te a una existent.</p>
+			</div>
+
+			<div class="panell-reunio">
+
+				<!-- COLUMNA ESQUERRA: DADES D'ACCÉS -->
+				<div class="columna-formulari">
+					<div class="capcalera-seccio">
+						<div>
+							<h2>Entrar a una reunió</h2>
+							<p>Introdueix les teves dades per començar.</p>
+						</div>
+						<span class="distintiu" title="Màxim 2 participants">
+							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+								<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+								<circle cx="9" cy="7" r="4"/>
+								<path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+								<path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+							</svg>
+							<span>2</span>
+						</span>
+					</div>
+
+					<form id="formulariSala" class="formulari-sala">
+						<div class="grup-camp">
+							<label for="campSala">Codi de la reunió</label>
+							<input type="text" id="campSala" placeholder="Ex. reunio123" autocomplete="off" enterkeyhint="next">
+						</div>
+
+						<div class="grup-camp">
+							<label for="campNom">El teu nom</label>
+							<input type="text" id="campNom" placeholder="Ex. Pablo" autocomplete="name" enterkeyhint="go">
+						</div>
+
+						<div class="grup-camp">
+							<label>Color del teu perfil</label>
+							<div id="selectorColor" class="opcions-color"></div>
+						</div>
+
+						<button type="submit" id="botoEntrar" class="boto-principal">Entrar →</button>
+					</form>
+				</div>
+
+				<!-- COLUMNA DRETA: VISTA PRÈVIA DE CÀMERA -->
+				<div class="columna-previa">
+					<div class="capcalera-video">
+						<h2>Vista prèvia</h2>
+						<p id="missatgeDispositius">Comprovant dispositius...</p>
+					</div>
+
+					<div class="contenidor-previ">
+						<div id="targetaPrevia" class="targeta-video">
+							<video id="videoPrevi" autoplay playsinline muted></video>
+
+							<div id="avatarPrevi" class="avatar-buit">
+								<div id="inicialPrevia" class="cercle-avatar">T</div>
+							</div>
+
+							<button type="button" id="botoGirarPrevi" class="boto-girar-camera" title="Canviar càmera frontal/posterior" hidden>
+								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<path d="M20 11A8.1 8.1 0 0 0 4.5 9M4 5v4h4"/>
+									<path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4"/>
+								</svg>
+							</button>
+
+							<div class="etiqueta-video">
+								<span id="nomPrevi">Tu</span>
+								<svg id="iconaSilenciPrevi" class="icona-silenci" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<line x1="1" y1="1" x2="23" y2="23"/>
+									<path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6"/>
+									<path d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23"/>
+									<line x1="12" y1="19" x2="12" y2="23"/>
+									<line x1="8" y1="23" x2="16" y2="23"/>
+								</svg>
+							</div>
+						</div>
+					</div>
+
+					<div class="controls-previs">
+						<button type="button" id="botoMicroPrevi" class="boto-trucada inactiu" title="Activar micròfon">
+							<svg class="icona-control" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+								<rect x="9" y="2" width="6" height="12" rx="3"/>
+								<path d="M5 10v2a7 7 0 0 0 14 0v-2"/>
+								<path d="M12 19v3M8 22h8"/>
+								<path class="barra-icona" d="M4 4L20 20"/>
+							</svg>
+						</button>
+
+						<button type="button" id="botoCameraPrevi" class="boto-trucada inactiu" title="Activar càmera">
+							<svg class="icona-control" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+								<rect x="3" y="6" width="13" height="12" rx="2"/>
+								<path d="m16 10 5-3v10l-5-3"/>
+								<path class="barra-icona" d="M3 3L21 21"/>
+							</svg>
+						</button>
+					</div>
+
+					<div class="selectors-dispositius">
+						<label class="grup-selector" title="Seleccionar micròfon">
+							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+								<rect x="9" y="2" width="6" height="12" rx="3"/>
+								<path d="M5 10v2a7 7 0 0 0 14 0v-2"/>
+								<path d="M12 19v3M8 22h8"/>
+							</svg>
+							<select id="selectorMicro" aria-label="Seleccionar micròfon"></select>
+						</label>
+
+						<label class="grup-selector" title="Seleccionar càmera">
+							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+								<rect x="3" y="6" width="13" height="12" rx="2"/>
+								<path d="m16 10 5-3v10l-5-3"/>
+							</svg>
+							<select id="selectorCamera" aria-label="Seleccionar càmera"></select>
+						</label>
+					</div>
+				</div>
+
+			</div>
+
+			<div class="contenidor-estat">
+				<span class="punt-estat"></span>
+				<p id="textEstat">No estàs connectat a cap sala.</p>
+			</div>
+		</section>
+
+		<!-- PANTALLA 2: TRUCADA EN CURS SENSE SCROLL -->
+		<section id="pantallaTrucada" class="seccio-vista" hidden>
+
+			<!-- PANELL ESQUERRE: ESTADÍSTIQUES EN TEMPS REAL (getStats) -->
+			<aside id="panellDades" class="panell-lateral panell-esquerre panell-dades" aria-hidden="true">
+				<div class="interior-panell">
+					<div class="capcalera-panell">
+						<div class="grup-titol-panell">
+							<h3 id="titolDades">Estadístiques en directe</h3>
+							<span id="textPerfilDirecte" class="subtitol-panell">Perfil: Fibra · En directe</span>
+						</div>
+						<div class="accions-panell">
+							<button type="button" id="botoPausa" class="boto-pausa-dades" title="Pausar captura d'estadístiques">
+								<svg id="iconaPausa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+									<rect x="6" y="4" width="4" height="16" rx="1"/>
+									<rect x="14" y="4" width="4" height="16" rx="1"/>
+								</svg>
+								<svg id="iconaReprendre" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" hidden>
+									<polygon points="6 4 20 12 6 20 6 4"/>
+								</svg>
+								<span id="textPausa">Pausar</span>
+							</button>
+							<button type="button" id="botoTancarDades" class="boto-tancar-panell" title="Tancar estadístiques en temps real">
+								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<line x1="18" y1="6" x2="6" y2="18"/>
+									<line x1="6" y1="6" x2="18" y2="18"/>
+								</svg>
+							</button>
+						</div>
+					</div>
+
+					<div class="pestanyes-mobil" role="tablist" aria-label="Vista d'estadístiques">
+						<button type="button" class="boto-pestanya-mobil actiu" data-pestanya-mobil="live">Temps real</button>
+						<button type="button" class="boto-pestanya-mobil" data-pestanya-mobil="compare">Perfils &amp; Comparativa</button>
+					</div>
+
+					<div id="avisPausa" class="avis-dades-pausa" hidden>
+						<span>Captura pausada — aplica el nou perfil al terminal i prem Continuar.</span>
+					</div>
+
+					<!-- TEMPS REAL PER PARTICIPANT -->
+					<div id="panellDirecte" class="cos-panell cos-dades" tabindex="-1" role="region" aria-labelledby="titolDades">
+						<section class="bloc-dades" aria-labelledby="titolQualitat">
+							<h4 id="titolQualitat" class="titol-bloc-dades">Qualitat de la connexió</h4>
+							<div class="resum-xarxa">
+								<div class="cella-xarxa" data-qualitat="none" tabindex="0" data-titol-ajuda="RTT · Latència" data-ajuda="Temps que triga un paquet a anar a l'altre participant i tornar (Round-Trip Time). Com més baix, més fluida és la conversa. Bo: menys de 100 ms. El color indica la qualitat: verd bo, groc just, vermell dolent.">
+									<span class="icona-dada"><svg class="icona" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
+									<div class="text-dada">
+										<span class="etiqueta-dada">RTT<svg class="icona icona-ajuda" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></span>
+										<strong id="textRtt">-- ms</strong>
+									</div>
+								</div>
+								<div class="cella-xarxa" data-qualitat="none" tabindex="0" data-titol-ajuda="Jitter · Estabilitat" data-ajuda="Variació del retard entre paquets consecutius. Si és alt, l'àudio talla i el vídeo fa salts encara que la latència sigui baixa. Bo: menys de 30 ms.">
+									<span class="icona-dada"><svg class="icona" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span>
+									<div class="text-dada">
+										<span class="etiqueta-dada">Jitter<svg class="icona icona-ajuda" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></span>
+										<strong id="textJitter">-- ms</strong>
+									</div>
+								</div>
+								<div class="cella-xarxa" data-qualitat="none" tabindex="0" data-titol-ajuda="Pèrdua de paquets" data-ajuda="Percentatge de paquets que s'envien però no arriben. Provoca talls d'àudio i imatge pixelada o congelada. Bo: menys del 2 %.">
+									<span class="icona-dada"><svg class="icona" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14"/><path d="m7.5 4.27 9 5.15"/><polyline points="3.29 7 12 12 20.71 7"/><line x1="12" x2="12" y1="22" y2="12"/><path d="m17 13 5 5m-5 0 5-5"/></svg></span>
+									<div class="text-dada">
+										<span class="etiqueta-dada">Pèrdua<svg class="icona icona-ajuda" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></span>
+										<strong id="textPerdua">0.0 %</strong>
+									</div>
+								</div>
+							</div>
+						</section>
+
+						<section class="bloc-dades" aria-labelledby="titolBitrate">
+							<h4 id="titolBitrate" class="titol-bloc-dades">Evolució del bitrate <span>Últimes 30 mostres</span></h4>
+							<section class="grafic-simple grafic-directe" aria-labelledby="titolGraficVideo">
+								<div class="capcalera-grafic">
+									<h5 id="titolGraficVideo">Vídeo</h5>
+									<span class="unitat-grafic">kbps</span>
+								</div>
+								<div class="llegenda-grafic">
+									<span class="serie-grafic"><span id="puntVideoMeu" class="punt-llegenda" aria-hidden="true"></span><span id="textVideoMeu">Tu</span></span>
+									<span class="serie-grafic serie-altra"><span id="puntVideoAltre" class="punt-llegenda" aria-hidden="true"></span><span id="textVideoAltre">Altre</span></span>
+								</div>
+								<canvas id="graficVideo" role="img" aria-label="Evolució del bitrate de vídeo dels dos participants"></canvas>
+								<p id="ajudaVideo" class="lectura-grafic">Passa el ratolí</p>
+							</section>
+
+							<section class="grafic-simple grafic-directe" aria-labelledby="titolGraficAudio">
+								<div class="capcalera-grafic">
+									<h4 id="titolGraficAudio">Bitrate de àudio</h4>
+									<span class="unitat-grafic">kbps</span>
+								</div>
+								<div class="llegenda-grafic">
+									<span class="serie-grafic"><span id="puntAudioMeu" class="punt-llegenda" aria-hidden="true"></span><span id="textAudioMeu">Tu</span></span>
+									<span class="serie-grafic serie-altra"><span id="puntAudioAltre" class="punt-llegenda" aria-hidden="true"></span><span id="textAudioAltre">Altre</span></span>
+								</div>
+								<canvas id="graficAudio" role="img" aria-label="Evolució del bitrate de àudio dels dos participants"></canvas>
+								<p id="ajudaAudio" class="lectura-grafic">Passa el ratolí</p>
+							</section>
+						</section>
+
+						<details class="detalls-participants">
+							<summary>Detalls dels participants</summary>
+							<!-- TARGETES PER PERSONA AMB EL SEU COLOR -->
+							<div class="graella-dades-persones">
+								<!-- PARTICIPANT LOCAL (ENVIAT) -->
+								<div id="targetaDadesMeves" class="targeta-dades-persona">
+									<div class="capcalera-persona">
+										<span id="puntDadesMeves" class="punt-color-persona"></span>
+										<strong id="nomDadesMeves">Tu</strong>
+										<span class="etiqueta-direccio" tabindex="0" data-titol-ajuda="Enviat" data-ajuda="Dades que envies tu cap a l'altre participant (càmera i micròfon)."><svg class="icona" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>Enviat</span>
+									</div>
+									<div class="fila-dada" tabindex="0" data-titol-ajuda="Bitrate de vídeo" data-ajuda="Quantitat de dades de vídeo per segon, en kilobits (kbps). Amb una xarxa dolenta el navegador redueix la qualitat o els fotogrames per baixar-lo. 0 vol dir càmera apagada o encara sense dades.">
+										<span class="icona-dada"><svg class="icona" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg></span>
+										<div class="text-dada">
+											<span class="etiqueta-dada">Vídeo</span>
+											<strong id="taxaVideoMeva">0 kbps</strong>
+										</div>
+									</div>
+									<small id="infoVideoMeu" class="detalls-persona" tabindex="0" data-titol-ajuda="Detalls del vídeo" data-ajuda="Resolució, fotogrames per segon (FPS) i còdec de compressió (VP8, VP9, H264...).">--</small>
+									<div class="fila-dada" tabindex="0" data-titol-ajuda="Bitrate d'àudio" data-ajuda="Quantitat de dades d'àudio per segon, en kbps. Sol ser baix i estable. 0 vol dir micròfon silenciat o sense dades.">
+										<span class="icona-dada"><svg class="icona" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg></span>
+										<div class="text-dada">
+											<span class="etiqueta-dada">Àudio</span>
+											<strong id="taxaAudioMeva">0 kbps</strong>
+										</div>
+									</div>
+									<small id="infoAudioMeu" class="detalls-persona" tabindex="0" data-titol-ajuda="Detalls de l'àudio" data-ajuda="Còdec (Opus...), freqüència de mostreig en kHz i paquets per segon (paq/s).">--</small>
+								</div>
+	
+								<!-- PARTICIPANT REMOT (REBUT) -->
+								<div id="targetaDadesAltre" class="targeta-dades-persona">
+									<div class="capcalera-persona">
+										<span id="puntDadesAltre" class="punt-color-persona"></span>
+										<strong id="nomDadesAltre">Esperant...</strong>
+										<span class="etiqueta-direccio" tabindex="0" data-titol-ajuda="Rebut" data-ajuda="Dades que reps de l'altre participant."><svg class="icona" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>Rebut</span>
+									</div>
+									<div class="fila-dada" tabindex="0" data-titol-ajuda="Bitrate de vídeo" data-ajuda="Quantitat de dades de vídeo per segon, en kilobits (kbps). Amb una xarxa dolenta el navegador redueix la qualitat o els fotogrames per baixar-lo. 0 vol dir càmera apagada o encara sense dades.">
+										<span class="icona-dada"><svg class="icona" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg></span>
+										<div class="text-dada">
+											<span class="etiqueta-dada">Vídeo</span>
+											<strong id="taxaVideoAltre">0 kbps</strong>
+										</div>
+									</div>
+									<small id="infoVideoAltre" class="detalls-persona" tabindex="0" data-titol-ajuda="Detalls del vídeo" data-ajuda="Resolució, fotogrames per segon (FPS) i còdec de compressió (VP8, VP9, H264...).">--</small>
+									<div class="fila-dada" tabindex="0" data-titol-ajuda="Bitrate d'àudio" data-ajuda="Quantitat de dades d'àudio per segon, en kbps. Sol ser baix i estable. 0 vol dir micròfon silenciat o sense dades.">
+										<span class="icona-dada"><svg class="icona" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg></span>
+										<div class="text-dada">
+											<span class="etiqueta-dada">Àudio</span>
+											<strong id="taxaAudioAltre">0 kbps</strong>
+										</div>
+									</div>
+									<small id="infoAudioAltre" class="detalls-persona" tabindex="0" data-titol-ajuda="Detalls de l'àudio" data-ajuda="Còdec (Opus...), freqüència de mostreig en kHz i paquets per segon (paq/s).">--</small>
+								</div>
+							</div>
+						</details>
+					</div>
+				</div>
+			</aside>
+
+			<!-- COLUMNA CENTRAL: VÍDEOS + CONTROLS -->
+			<div class="centre-trucada">
+				<div id="capcaleraTrucada" class="capcalera-trucada">
+					<div class="barra-superior">
+						<div class="indicador-sala" title="Codi de la reunió">
+							<svg class="icona-sala" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+								<line x1="4" y1="9" x2="20" y2="9"/>
+								<line x1="4" y1="15" x2="20" y2="15"/>
+								<line x1="10" y1="3" x2="8" y2="21"/>
+								<line x1="16" y1="3" x2="14" y2="21"/>
+							</svg>
+							<strong id="nomSalaTrucada" class="codi-sala">reunio</strong>
+							<button type="button" id="botoCopiarSala" class="boto-copiar-sala" title="Copiar enllaç de la reunió">
+								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<rect x="9" y="9" width="13" height="13" rx="2"/>
+									<path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+								</svg>
+								<span id="missatgeCopia">Copiar</span>
+							</button>
+						</div>
+
+						<div class="indicador-participants" title="Participants a la sala">
+							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+								<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+								<circle cx="9" cy="7" r="4"/>
+								<path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+								<path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+							</svg>
+							<span id="textParticipants">1/2</span>
+						</div>
+					</div>
+				</div>
+
+				<div id="videosTrucada" class="videos-trucada individual">
+					<!-- EL TEU VÍDEO -->
+					<div id="targetaMeva" class="targeta-video">
+						<video id="videoMeu" autoplay playsinline muted></video>
+
+						<div id="avatarMeu" class="avatar-buit">
+							<div id="inicialMeva" class="cercle-avatar">T</div>
+						</div>
+
+						<button type="button" id="botoGirar" class="boto-girar-camera" title="Canviar càmera frontal/posterior" hidden>
+							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+								<path d="M20 11A8.1 8.1 0 0 0 4.5 9M4 5v4h4"/>
+								<path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4"/>
+							</svg>
+						</button>
+
+						<div class="etiqueta-video">
+							<span id="textNomMeu">Tu</span>
+							<svg id="iconaSilenciMeva" class="icona-silenci" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+								<line x1="1" y1="1" x2="23" y2="23"/>
+								<path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6"/>
+								<path d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23"/>
+								<line x1="12" y1="19" x2="12" y2="23"/>
+								<line x1="8" y1="23" x2="16" y2="23"/>
+							</svg>
+						</div>
+					</div>
+
+					<!-- VÍDEO DE L'ALTRE PARTICIPANT -->
+					<div id="targetaAltre" class="targeta-video" hidden>
+						<video id="videoAltre" autoplay playsinline></video>
+
+						<div id="avatarAltre" class="avatar-buit">
+							<div id="inicialAltre" class="cercle-avatar">?</div>
+						</div>
+
+						<div class="etiqueta-video">
+							<span id="textNomAltre">Participant</span>
+							<svg id="iconaSilenciAltre" class="icona-silenci" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+								<line x1="1" y1="1" x2="23" y2="23"/>
+								<path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6"/>
+								<path d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23"/>
+								<line x1="12" y1="19" x2="12" y2="23"/>
+								<line x1="8" y1="23" x2="16" y2="23"/>
+							</svg>
+						</div>
+					</div>
+				</div>
+
+				<div id="peuTrucada" class="peu-trucada">
+					<div class="estat-trucada">
+						<span class="punt-estat"></span>
+						<span id="textTrucada">Esperant un participant...</span>
+					</div>
+
+					<div class="embolcall-barra">
+						<div id="menuDispositius" class="menu-dispositius" hidden>
+							<div class="titol-menu-dispositius">Dispositius d'àudio i vídeo</div>
+
+							<label class="grup-selector" title="Canviar micròfon">
+								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<rect x="9" y="2" width="6" height="12" rx="3"/>
+									<path d="M5 10v2a7 7 0 0 0 14 0v-2"/>
+									<path d="M12 19v3M8 22h8"/>
+								</svg>
+								<select id="selectorMicroTrucada" aria-label="Canviar micròfon"></select>
+							</label>
+
+							<label class="grup-selector" title="Canviar càmera">
+								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<rect x="3" y="6" width="13" height="12" rx="2"/>
+									<path d="m16 10 5-3v10l-5-3"/>
+								</svg>
+								<select id="selectorCameraTrucada" aria-label="Canviar càmera"></select>
+							</label>
+						</div>
+
+						<div class="barra-trucada">
+							<button type="button" id="botoMicro" class="boto-trucada" title="Silenciar micròfon">
+								<svg class="icona-control" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<rect x="9" y="2" width="6" height="12" rx="3"/>
+									<path d="M5 10v2a7 7 0 0 0 14 0v-2"/>
+									<path d="M12 19v3M8 22h8"/>
+									<path class="barra-icona" d="M4 4L20 20"/>
+								</svg>
+							</button>
+
+							<button type="button" id="botoVideo" class="boto-trucada" title="Desactivar càmera">
+								<svg class="icona-control" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<rect x="3" y="6" width="13" height="12" rx="2"/>
+									<path d="m16 10 5-3v10l-5-3"/>
+									<path class="barra-icona" d="M3 3L21 21"/>
+								</svg>
+							</button>
+
+							<button type="button" id="botoDades" class="boto-trucada" title="Estadístiques i perfils de xarxa">
+								<svg class="icona-control" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+								</svg>
+							</button>
+
+							<button type="button" id="botoDispositius" class="boto-trucada" title="Canviar càmera o micròfon">
+								<svg class="icona-control" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<circle cx="12" cy="12" r="3"/>
+									<path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+								</svg>
+							</button>
+
+							<button type="button" id="botoPenjar" class="boto-penjar" title="Penjar">
+								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-3.33-2.67m-2.67-3.34a19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"/>
+									<line x1="23" y1="1" x2="1" y2="23"/>
+								</svg>
+							</button>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<!-- PANELL DRET: PERFILS DE XARXA I COMPARATIVA -->
+			<aside id="panellComparativa" class="panell-lateral panell-dret panell-dades" aria-hidden="true">
+				<div class="interior-panell">
+					<div class="capcalera-panell">
+						<div class="grup-titol-panell">
+							<h3>Perfils &amp; Comparativa</h3>
+							<span id="textPerfilProva" class="subtitol-panell">Perfil: Fibra · En directe</span>
+						</div>
+						<button type="button" id="botoTancarComparativa" class="boto-tancar-panell" title="Tancar perfils i comparativa">
+							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+								<line x1="18" y1="6" x2="6" y2="18"/>
+								<line x1="6" y1="6" x2="18" y2="18"/>
+							</svg>
+						</button>
+					</div>
+
+					<div class="pestanyes-mobil" role="tablist" aria-label="Vista d'estadístiques">
+						<button type="button" class="boto-pestanya-mobil" data-pestanya-mobil="live">Temps real</button>
+						<button type="button" class="boto-pestanya-mobil actiu" data-pestanya-mobil="compare">Perfils &amp; Comparativa</button>
+					</div>
+
+					<div id="panellProva" class="cos-panell cos-comparativa">
+						<div class="targeta-panell">
+							<div class="fila-comparativa">
+								<span class="titol-seccio-panell">1. Tria el perfil a provar</span>
+								<button type="button" id="botoReiniciarDades" class="boto-reiniciar">Reiniciar</button>
+							</div>
+							<div class="graella-perfils">
+								<button type="button" class="boto-opcio actiu" data-perfil="off">Fibra (off)</button>
+								<button type="button" class="boto-opcio" data-perfil="wifi">Wi-Fi</button>
+								<button type="button" class="boto-opcio" data-perfil="4g">4G</button>
+								<button type="button" class="boto-opcio" data-perfil="3g">3G</button>
+								<button type="button" class="boto-opcio" data-perfil="congested">Congestió</button>
+								<button type="button" class="boto-opcio" data-perfil="low-fps">Pocs FPS</button>
+								<button type="button" class="boto-opcio" data-perfil="super-congested">Super Cong.</button>
+								<button type="button" class="boto-opcio" data-perfil="satellite">Satèl·lit</button>
+							</div>
+
+							<div class="caixa-ordre-netem">
+								<div class="capcalera-ordre-netem">
+									<span>2. Executa aquesta comanda al terminal:</span>
+									<button type="button" id="botoCopiarOrdre" class="boto-copiar-ordre" title="Copiar comanda">Copiar</button>
+								</div>
+								<code id="textOrdre" class="codi-ordre-netem">sudo ./netem.sh off</code>
+								<small id="textPerfil" class="descripcio-perfil-netem">Sense restriccions (xarxa normal).</small>
+							</div>
+						</div>
+
+						<section class="grafic-simple grafic-comparativa" aria-labelledby="titolMesura">
+							<div class="capcalera-grafic">
+								<h4 id="titolMesura">Bitrate vídeo enviat (kbps)</h4>
+							</div>
+							<div class="grups-mesures">
+								<div class="grup-mesures" role="group" aria-labelledby="mesures-tu">
+									<span class="etiqueta-mesures" id="mesures-tu">Tu</span>
+									<div class="fila-opcions">
+										<button type="button" class="boto-opcio actiu" data-mesura="videoMeu" data-titol-ajuda="Vídeo enviat" data-ajuda="Bitrate mitjà (kbps) del vídeo que envies, per a cada perfil de xarxa provat.">Vídeo</button>
+										<button type="button" class="boto-opcio" data-mesura="audioMeu" data-titol-ajuda="Àudio enviat" data-ajuda="Bitrate mitjà (kbps) de l'àudio que envies, per a cada perfil.">Àudio</button>
+									</div>
+								</div>
+								<div class="grup-mesures" role="group" aria-labelledby="mesures-altre">
+									<span class="etiqueta-mesures" id="mesures-altre">Altre participant</span>
+									<div class="fila-opcions">
+										<button type="button" class="boto-opcio" data-mesura="videoAltre" data-titol-ajuda="Vídeo rebut" data-ajuda="Bitrate mitjà (kbps) del vídeo que reps de l'altre participant, per a cada perfil.">Vídeo</button>
+										<button type="button" class="boto-opcio" data-mesura="audioAltre" data-titol-ajuda="Àudio rebut" data-ajuda="Bitrate mitjà (kbps) de l'àudio que reps, per a cada perfil.">Àudio</button>
+									</div>
+								</div>
+								<div class="grup-mesures" role="group" aria-labelledby="mesures-connexio">
+									<span class="etiqueta-mesures" id="mesures-connexio">Connexió</span>
+									<div class="fila-opcions">
+										<button type="button" class="boto-opcio" data-mesura="rtt" data-titol-ajuda="RTT · Latència" data-ajuda="Temps que triga un paquet a anar a l'altre participant i tornar (Round-Trip Time). Com més baix, més fluida és la conversa. Bo: menys de 100 ms.">RTT</button>
+										<button type="button" class="boto-opcio" data-mesura="jitter" data-titol-ajuda="Jitter · Estabilitat" data-ajuda="Variació del retard entre paquets consecutius. Si és alt, l'àudio talla i el vídeo fa salts encara que la latència sigui baixa. Bo: menys de 30 ms.">Jitter</button>
+										<button type="button" class="boto-opcio" data-mesura="perdua" data-titol-ajuda="Pèrdua de paquets" data-ajuda="Percentatge de paquets que s'envien però no arriben. Provoca talls d'àudio i imatge pixelada o congelada. Bo: menys del 2 %.">Pèrdua</button>
+									</div>
+								</div>
+							</div>
+							<canvas id="graficProva" role="img" aria-label="Valors mitjans per perfil de xarxa"></canvas>
+							<p id="ajudaResultat" class="lectura-grafic"></p>
+						</section>
+					</div>
+				</div>
+			</aside>
+
+		</section>
+
+	</main>
+
+	<script src="/socket.io/socket.io.js"></script>
+	<!-- Ordre important: són scripts clàssics que comparteixen l'àmbit global -->
+	<script src="js/aplicacio.js?v=1"></script>
+	<script src="js/dispositius.js?v=1"></script>
+	<script src="js/interficie.js?v=2"></script>
+	<script src="js/sala.js?v=1"></script>
+	<script src="js/connexio.js?v=1"></script>
+	<script src="js/estadistiques.js?v=2"></script>
+	<script src="js/grafics.js?v=4"></script>
+	<script src="js/tema.js?v=2"></script>
+</body>
+</html>
