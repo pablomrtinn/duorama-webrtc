@@ -24,7 +24,7 @@ echo
 
 # Preguntar abans d'eliminar els certificats
 if [ -f "certs/key.pem" ] || [ -f "certs/cert.pem" ]; then
-	read -r -p "Vols eliminar els certificats HTTPS de certs/? [s/N] " answer
+	read -r -p "Vols eliminar els certificats HTTPS de certs/? [s/N] " resposta || resposta=''
 
 	case "$resposta" in
 		[sS]|[sS][iI])

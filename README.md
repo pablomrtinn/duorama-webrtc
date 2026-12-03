@@ -23,9 +23,23 @@ El puerto predeterminado es `3000`. Puedes cambiarlo con `PORT=3020 npm start`. 
 3. Durante la llamada, abre **Estadístiques i perfils de xarxa** para ver el bitrate de vídeo y audio enviado y recibido, el RTT (tiempo de ida y vuelta), el jitter y la pérdida de paquetes.
 4. Usa el selector **Dia / Nit** para cambiar la apariencia. El navegador recuerda tu elección.
 
-## Probar la calidad de red
+## Scripts de Linux
+
+Ejecuta estos comandos desde la carpeta del proyecto.
+
+| Comando | Qué hace |
+| --- | --- |
+| `./install.sh` | Comprueba que tienes Node.js 18 o superior, npm y OpenSSL. Si falta OpenSSL y está disponible `apt-get`, intenta instalarlo. Instala las dependencias, genera los certificados HTTPS si faltan y aplica el permiso `600` a la clave privada. |
+| `./deploy.sh 3020` | Busca con `lsof` qué proceso escucha en el puerto indicado. Si el proceso es de tu usuario, intenta detenerlo y espera a que se libere el puerto. Luego inicia Duorama en segundo plano y crea `server-3020.log` y `.server-3020.pid`. Usa un puerto reservado para Duorama, ya que el script puede detener cualquier proceso tuyo que lo esté usando. |
+| `./stop.sh 3020` | Detiene el proceso que escucha en ese puerto y elimina sus archivos de registro y PID. Si el proceso sigue escuchando tras un segundo, intenta cerrarlo a la fuerza. Sin puerto, deduce los puertos a partir de los archivos PID y de registro. Requiere `lsof` para localizar los procesos. |
+| `./clean.sh` | Borra `node_modules`. Si encuentra los certificados HTTPS locales, pregunta si quieres borrarlos. Responde `s` o `si` para eliminarlos, o pulsa Intro para conservarlos. Usa `./install.sh` para volver a instalar las dependencias y regenerar los certificados si se borraron. |
+| `./netem.sh help` | Muestra los perfiles y ejemplos de simulación de red. Puedes consultar el estado con `status`, aplicar un perfil con `sudo` y retirar las limitaciones con `sudo ./netem.sh off` sobre la misma interfaz. |
+
+### Probar la calidad de red
 
 En Linux, `netem.sh` usa `tc` del paquete `iproute2` para limitar el tráfico saliente de la interfaz elegida. Por defecto afecta al tráfico UDP. Para una prueba entre dos pestañas del mismo equipo, usa `lo`.
+
+La sintaxis es `sudo ./netem.sh <perfil> [interfaz|auto] [IPv4_destino]`. Si omites la interfaz o usas `auto`, el script la detecta a partir de la ruta de red. Puedes indicar una IPv4 para limitar solo el tráfico hacia ese dispositivo. Con `sudo NETEM_SCOPE=all ./netem.sh <perfil>` también se limita el tráfico TCP.
 
 ```bash
 sudo ./netem.sh wifi lo
